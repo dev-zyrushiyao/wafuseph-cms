@@ -1,51 +1,54 @@
 "use client";
-import dynamic from "next/dynamic";
+
 import React, { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
-import { AnnouncementProp } from "../service/announcement";
-import { getAuthUser, User } from "../service/authService";
-import { useRouter } from "next/navigation";
-import { MAX_FILE_SIZE, slugify } from "../service/utils";
+import { AnnouncementProp, getAnnouncementById } from "../service/announcement";
+import { useAuthStore } from "../store/authStore";
+import JoditEditor from "jodit-react";
 import PrimaryButton from "./PrimaryButton";
-import { allowedFileTypes } from "../service/file";
-import FilePreview from "./FilePreview";
+import { getAuthUser } from "../service/authService";
 import { toast } from "sonner";
-import { useAnnouncement } from "../store/announcementStore";
-
-//Jodit Richtext editor import
-const JoditEditor = dynamic(() => import("jodit-react"), { ssr: false });
+import { slugify } from "../service/utils";
+import { useRouter } from "next/navigation";
 
 type Validation = Partial<Record<keyof AnnouncementProp, string>>;
 
-export default function AnnouncementEditor() {
-  const [user, setUser] = useState<User | null>(null);
-  const [isChecking, setIsChecking] = useState<boolean>(true);
-
-  //announcementStore (zustand)
-  const attachedFile = useAnnouncement((state) => state.attachedFile);
-  const setAttachedFile = useAnnouncement((state) => state.setAttachedFile);
-
+export default function AnnouncementUpdateForm({ id }: { id: string }) {
+  const [announcement, setAnnouncement] = useState<AnnouncementProp | null>(
+    null,
+  );
+  const [content, setContent] = useState<string>("<p></p>");
   const router = useRouter();
 
-  const [content, setContent] = useState<string>("<p></p>");
-
-  //jodit default
-  const config = useMemo(() => ({ height: 400 }), []);
+  const authUser = useAuthStore((state) => state.authUser);
+  const setAuthUser = useAuthStore((state) => state.setAuthUser);
 
   useEffect(() => {
-    async function fetchAuthUser() {
-      const authUser = await getAuthUser();
-
+    async function fetchAnnouncement() {
       if (!authUser) {
-        router.replace("/");
+        const user = await getAuthUser();
+
+        if (!user) {
+          router.replace("/");
+          return;
+        }
+
+        setAuthUser(user);
         return;
       }
 
-      setUser(authUser);
-      setIsChecking(false);
+      const data = await getAnnouncementById(id, authUser);
+      if (!data) return;
+
+      setAnnouncement(data);
+      setContent(data?.content);
     }
-    fetchAuthUser();
-  }, [router]);
+
+    fetchAnnouncement();
+  }, [id, authUser, router]);
+
+  //jodit default
+  const config = useMemo(() => ({ height: 400 }), []);
 
   //form config
   const {
@@ -55,44 +58,40 @@ export default function AnnouncementEditor() {
     reset,
     formState: { errors },
   } = useForm<AnnouncementProp>({
-    // defaultValues: {
-    //   content: "<p></p>",
-    // },
+    defaultValues: {
+      //   title: announcement?.title,
+      //   content: announcement?.content,
+    },
   });
 
   const onSubmit = async (payload: AnnouncementProp) => {
     const loadingToastId: string = "loading-toast";
 
+    if (!authUser || !announcement) return;
+
     //added a slug before it send to API - it can be sent to API without the Image url
+    payload.title = payload.title.length
+      ? payload.title.trim()
+      : announcement.title;
     payload.slug = slugify(payload.title);
     payload.subTitle = payload.subTitle?.trim() || null;
     payload.content = content; // content is a state separate from the useForm
 
+    const myJson = JSON.stringify(payload);
+    console.log("myJson", myJson);
+
     //toast execute loading state
     toast.loading("loading...", { id: loadingToastId });
 
-    //create a new form with payload(react-form-hook) with key of 'announcementData' and file(state) vales in it with key of 'file' to SpringBoot controller @RequestPart().
-    const formData = new FormData();
-    formData.append(
-      "announcementData",
-      new Blob([JSON.stringify(payload)], { type: "application/json" }),
-    );
-    if (attachedFile) {
-      formData.append("file", attachedFile);
-    }
-
-    //Accepts by SpringBoot using @RequestPart annotation
     const res = await fetch(
-      "http://localhost:8080/api/admin/announcement/post",
+      `http://localhost:8080/api/editor/announcement/update/${id}`,
       {
-        method: "POST",
+        method: "PUT",
         headers: {
-          // "Content-Type": "application/json",
-          // "Content-Type": "multipart/form-data",
-          Authorization: `Bearer ${user?.token}`,
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${authUser.token}`,
         },
-        // body: JSON.stringify(payload),
-        body: formData,
+        body: JSON.stringify(payload),
       },
     );
 
@@ -178,21 +177,25 @@ export default function AnnouncementEditor() {
     //react-form-hook reset and the state where some values are stored
     reset();
     setContent("");
-    setAttachedFile(null);
+    router.replace(`/announcements/${id}`);
   };
 
-  //load white canvass; prevent from loading the JSX until It get the User
-  if (isChecking || !user) {
+  if (!authUser) {
     return null;
   }
 
   return (
     <div className="flex flex-col gap-10 h-auto lg:w-200 w-fit p-10 bg-[#eaae4e] ">
-      <h3 className="text-center">Add new announcement</h3>
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
         <div>
           <label htmlFor="title">Title</label>
-          <input {...register("title")} id="title" name="title" type="text" />
+          <input
+            {...register("title")}
+            id="title"
+            name="title"
+            type="text"
+            placeholder={announcement?.title}
+          />
           <p role="alert" className="text-red-500 font-semibold">
             {errors.title?.message}
           </p>
@@ -206,6 +209,7 @@ export default function AnnouncementEditor() {
             id="subTitle"
             name="subTitle"
             type="text"
+            placeholder={announcement?.subTitle ?? ""}
           />
           <p role="alert" className="text-red-500 font-semibold">
             {errors.subTitle?.message}
@@ -213,7 +217,7 @@ export default function AnnouncementEditor() {
         </div>
 
         {/* content is added on the post method (onSubmit) using the values of content state */}
-        <div className="visible">
+        {/* <div className="visible">
           <label htmlFor="content">Content</label>
           <input
             {...register("content")}
@@ -226,43 +230,7 @@ export default function AnnouncementEditor() {
           <p role="alert" className="text-red-500 font-semibold">
             {errors.content?.message}
           </p>
-        </div>
-        <div>
-          <label htmlFor="image">Headline Photo</label>
-          <div className="wrapper h-20 ">
-            <label className="h-full w-full bg-green-200 flex flex-col justify-center items-center cursor-pointer">
-              {attachedFile !== null && attachedFile.name
-                ? attachedFile.name.length > 99
-                  ? `${attachedFile.name.slice(0, 99)}...`
-                  : `Change Photo`
-                : "Upload a photo"}
-              <span>
-                <input
-                  type="file"
-                  className="h-25 bg-yellow-50  hidden"
-                  accept={allowedFileTypes.join(",")} //["image/png", "image/jpeg", "image/webp"] => "image/png,image/jpeg,image/webp"
-                  onChange={(e) => {
-                    const targetFile = e.currentTarget.files?.[0];
-
-                    if (!targetFile) {
-                      setAttachedFile(null);
-                      return;
-                    }
-
-                    if (targetFile.size > MAX_FILE_SIZE) {
-                      alert("File must be 10 MB or smaller.");
-                      e.target.value = "";
-                      return;
-                    }
-
-                    setAttachedFile(targetFile ?? null);
-                  }}
-                />
-              </span>
-            </label>
-          </div>
-          {attachedFile && <FilePreview file={attachedFile} />}
-        </div>
+        </div> */}
 
         <p role="alert" className="text-red-500 font-semibold">
           {errors.content?.message}
@@ -276,7 +244,7 @@ export default function AnnouncementEditor() {
           }}
         />
 
-        <PrimaryButton buttonType="submit" label="Post Announcement" />
+        <PrimaryButton buttonType="submit" label="Update Announcement" />
       </form>
     </div>
   );

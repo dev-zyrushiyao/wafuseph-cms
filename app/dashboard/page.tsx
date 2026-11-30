@@ -2,18 +2,21 @@
 
 import React, { useEffect, useState } from "react";
 import PrimaryButton from "../component/PrimaryButton";
-import { getAuthUser, logoutUser, User } from "../service/authService";
+import { getAuthUser, logoutUser } from "../service/authService";
 import { useRouter } from "next/navigation";
 
-import AnnouncementEditor from "../component/AnnouncementEditor";
+import AnnouncementPostForm from "../component/AnnouncementPostForm";
 import { isTokenExpired } from "../service/jwtPayload";
 
 import { MdArrowDropUp, MdKeyboardArrowRight } from "react-icons/md";
 import { MdArrowDropDown } from "react-icons/md";
 import AnnouncementList from "../component/AnnouncementList";
+import { useAuthStore } from "../store/authStore";
 
 export default function Dashboard() {
-  const [user, setUser] = useState<User | null>(null);
+  const authUser = useAuthStore((state) => state.authUser);
+  const setAuthUser = useAuthStore((state) => state.setAuthUser);
+
   const [isChecking, setIsChecking] = useState(true);
 
   const [announcementToggle, setAnnouncementToggle] = useState<boolean>(false);
@@ -22,21 +25,17 @@ export default function Dashboard() {
 
   useEffect(() => {
     async function fetchAuthUser() {
-      const authUser = await getAuthUser();
+      const user = await getAuthUser();
 
-      const tokenExpire = isTokenExpired(authUser?.token);
+      const tokenExpire = isTokenExpired(user?.token);
 
-      if (tokenExpire) {
+      if (tokenExpire || !user) {
         logoutUser();
+        setAuthUser(null);
         router.replace("/");
       }
 
-      if (!authUser) {
-        router.replace("/");
-        return;
-      }
-
-      setUser(authUser);
+      setAuthUser(user);
       setIsChecking(false);
     }
     fetchAuthUser();
@@ -51,7 +50,7 @@ export default function Dashboard() {
     setAnnouncementToggle((prev) => !prev);
   }
 
-  if (isChecking || !user) {
+  if (isChecking || !authUser) {
     return null; // or a simple loading spinner
   }
 
@@ -60,11 +59,11 @@ export default function Dashboard() {
       <main className="flex flex-row h-full w-full">
         <div className="left-panel w-100 min-h-dvh text-white bg-[#3d200a] flex flex-col px-5 py-10 justify-around">
           <h3>Wafuseph CMS</h3>
-          <h5>Welcome {`${user?.name}`} </h5>
+          <h5>Welcome {`${authUser?.name}`} </h5>
           <div className="h-1/2">
             <h6>Menu:</h6>
             <ul className="flex flex-col gap-5">
-              {user.role === "ADMIN" && (
+              {authUser.role === "ADMIN" && (
                 <ul className="text-2xl announcement-ul [&_li]:pl-7">
                   <h3
                     className="cursor-pointer hover:text-amber-100"
@@ -122,7 +121,7 @@ export default function Dashboard() {
           />
         </div>
         <div className="w-full min-h-dvh flex flex-col justify-center items-center  bg-gray-200">
-          {mode === "create" && <AnnouncementEditor />}
+          {mode === "create" && <AnnouncementPostForm />}
           {mode === "view" && <AnnouncementList />}
         </div>
       </main>
