@@ -1,8 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { AnnouncementProp, getAnnouncements } from "../service/announcement";
-import { formatDate } from "../service/utils";
+import {
+  AnnouncementProp,
+  getAnnouncements,
+} from "../service/announcementService";
+import { formatDate } from "../utils/utils";
 import { useRouter } from "next/navigation";
 import { getAuthUser, User } from "../service/authService";
 import { useAuthStore } from "../store/authStore";
@@ -25,7 +28,7 @@ export default function AnnouncementList() {
     }
 
     fetchAnnouncements();
-  }, []);
+  }, [authUser]);
 
   const filteredList = announcements.filter((announcement) =>
     announcement.title.toLowerCase().trim().includes(searchQuery),

@@ -2,12 +2,12 @@
 import dynamic from "next/dynamic";
 import React, { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
-import { AnnouncementProp } from "../service/announcement";
+import { AnnouncementProp } from "../service/announcementService";
 import { getAuthUser, User } from "../service/authService";
 import { useRouter } from "next/navigation";
-import { MAX_FILE_SIZE, slugify } from "../service/utils";
+import { MAX_FILE_SIZE, slugify } from "../utils/utils";
 import PrimaryButton from "./PrimaryButton";
-import { allowedFileTypes } from "../service/file";
+import { allowedFileTypes } from "../service/fileService";
 import FilePreview from "./FilePreview";
 import { toast } from "sonner";
 import { useAnnouncement } from "../store/announcementStore";

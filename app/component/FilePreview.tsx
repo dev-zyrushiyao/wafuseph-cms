@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { formatFileSize } from "../service/utils";
+import { formatFileSize } from "../utils/utils";
 import Image from "next/image";
 import { IoMdCloseCircle } from "react-icons/io";
 import { useAnnouncement } from "../store/announcementStore";

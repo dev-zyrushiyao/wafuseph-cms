@@ -2,13 +2,16 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
-import { AnnouncementProp, getAnnouncementById } from "../service/announcement";
+import {
+  AnnouncementProp,
+  getAnnouncementById,
+} from "../service/announcementService";
 import { useAuthStore } from "../store/authStore";
 import JoditEditor from "jodit-react";
 import PrimaryButton from "./PrimaryButton";
 import { getAuthUser } from "../service/authService";
 import { toast } from "sonner";
-import { slugify } from "../service/utils";
+import { slugify } from "../utils/utils";
 import { useRouter } from "next/navigation";
 
 type Validation = Partial<Record<keyof AnnouncementProp, string>>;
@@ -76,9 +79,6 @@ export default function AnnouncementUpdateForm({ id }: { id: string }) {
     payload.slug = slugify(payload.title);
     payload.subTitle = payload.subTitle?.trim() || null;
     payload.content = content; // content is a state separate from the useForm
-
-    const myJson = JSON.stringify(payload);
-    console.log("myJson", myJson);
 
     //toast execute loading state
     toast.loading("loading...", { id: loadingToastId });
@@ -173,11 +173,11 @@ export default function AnnouncementUpdateForm({ id }: { id: string }) {
 
     //post success message
     toast.dismiss(loadingToastId);
-    toast.success("Announcement post success");
+    toast.success("Announcement has been updated");
     //react-form-hook reset and the state where some values are stored
     reset();
     setContent("");
-    router.replace(`/announcements/${id}`);
+    router.back();
   };
 
   if (!authUser) {

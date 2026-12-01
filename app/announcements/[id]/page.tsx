@@ -4,7 +4,7 @@ import {
   AnnouncementProp,
   deleteAnnouncementById,
   getAnnouncementById,
-} from "@/app/service/announcement";
+} from "@/app/service/announcementService";
 import { getAuthUser } from "@/app/service/authService";
 import { useAuthStore } from "@/app/store/authStore";
 import { useParams, useRouter } from "next/navigation";
