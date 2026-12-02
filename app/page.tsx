@@ -17,6 +17,8 @@ type LoginFormData = {
 //data validation message return from SpringBoot LoginRequest.class(DTO Folder) GlobalExceptionHandler.class (Exception Folder)
 type Validation = Partial<Record<keyof LoginFormData, string>>;
 
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+
 export default function Home() {
   const [loginResult, setLoginResult] = useState<string>("");
   const [isChecking, setIsChecking] = useState(true);
@@ -45,7 +47,7 @@ export default function Home() {
   } = useForm<LoginFormData>();
 
   const onSubmit = async (payload: LoginFormData) => {
-    const res = await fetch("http://localhost:8080/api/users/login", {
+    const res = await fetch(`${apiUrl}/api/users/login`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

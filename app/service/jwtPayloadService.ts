@@ -5,6 +5,7 @@ type JwtPayload = {
   role?: string;
 };
 
+
 export function parseJwtPayload(token: string): JwtPayload | null {
   try {
     const parts = token.split(".");
@@ -28,6 +29,7 @@ export function parseJwtPayload(token: string): JwtPayload | null {
   }
 }
 
+//logs out the user when the JwtToken is expired
 export function isTokenExpired(
   token: string | null | undefined,
   bufferSeconds = 15,

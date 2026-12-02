@@ -17,6 +17,8 @@ const JoditEditor = dynamic(() => import("jodit-react"), { ssr: false });
 
 type Validation = Partial<Record<keyof AnnouncementProp, string>>;
 
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+
 export default function AnnouncementPostForm() {
   const [user, setUser] = useState<User | null>(null);
   const [isChecking, setIsChecking] = useState<boolean>(true);
@@ -83,7 +85,7 @@ export default function AnnouncementPostForm() {
 
     //Accepts by SpringBoot using @RequestPart annotation
     const res = await fetch(
-      "http://localhost:8080/api/admin/announcement/post",
+      `${apiUrl}/api/admin/announcement/post`,
       {
         method: "POST",
         headers: {

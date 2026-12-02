@@ -13,10 +13,12 @@ export type AnnouncementProp = {
   createdAt: string;
 };
 
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+
 export async function getAnnouncements(
   user: User,
 ): Promise<AnnouncementProp[] | []> {
-  const res = await fetch("http://localhost:8080/api/auth/view/announcements", {
+  const res = await fetch(`${apiUrl}/api/auth/view/announcements`, {
     method: "GET",
     cache: "no-cache",
     headers: {
@@ -38,17 +40,14 @@ export async function getAnnouncementById(
   id: string,
   user: User,
 ): Promise<AnnouncementProp | null> {
-  const res = await fetch(
-    `http://localhost:8080/api/auth/view/announcements/${id}`,
-    {
-      method: "GET",
-      cache: "no-cache",
-      headers: {
-        "Content-Type": "application/json",
-        authorization: `Bearer ${user.token}`,
-      },
+  const res = await fetch(`${apiUrl}/api/auth/view/announcements/${id}`, {
+    method: "GET",
+    cache: "no-cache",
+    headers: {
+      "Content-Type": "application/json",
+      authorization: `Bearer ${user.token}`,
     },
-  );
+  });
 
   if (!res.ok) {
     throw Error("Unable to fetch data");
@@ -63,17 +62,14 @@ export async function deleteAnnouncementById(
   id: string,
   user: User,
 ): Promise<void> {
-  const res = await fetch(
-    `http://localhost:8080/api/admin/announcement/delete/${id}`,
-    {
-      method: "DELETE",
-      cache: "no-store",
-      headers: {
-        // "Content-Type": "application/json",
-        Authorization: `Bearer ${user.token}`,
-      },
+  const res = await fetch(`${apiUrl}/api/admin/announcement/delete/${id}`, {
+    method: "DELETE",
+    cache: "no-store",
+    headers: {
+      // "Content-Type": "application/json",
+      Authorization: `Bearer ${user.token}`,
     },
-  );
+  });
   if (!res.ok) {
     throw new Error(`${res.status}: Unable to delete data`);
   }

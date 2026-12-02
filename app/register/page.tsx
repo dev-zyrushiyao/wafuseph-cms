@@ -20,6 +20,8 @@ type Validation = Partial<Record<keyof RegistrationFormData, string>>;
 //message is from the UserAccountController: /api/users/register
 type RegistrationStatus = { registrationStatus: string };
 
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+
 export default function Home() {
   const [successMessage, setSuccessMessage] = useState<string>("");
 
@@ -29,6 +31,8 @@ export default function Home() {
     setError,
     formState: { errors, isSubmitSuccessful },
   } = useForm<RegistrationFormData>();
+
+  
 
   return (
     <div className="h-dvh w-full flex flex-col justify-center items-center gap-10 bg-yellow-100 relative">
@@ -47,7 +51,7 @@ export default function Home() {
           id="registration-form"
           onSubmit={handleSubmit(async (payload) => {
             const res = await fetch(
-              "http://localhost:8080/api/users/register",
+              `${apiUrl}/api/users/register`,
               {
                 method: "POST",
                 headers: {

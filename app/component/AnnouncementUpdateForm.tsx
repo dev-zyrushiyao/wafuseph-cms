@@ -16,6 +16,8 @@ import { useRouter } from "next/navigation";
 
 type Validation = Partial<Record<keyof AnnouncementProp, string>>;
 
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
+
 export default function AnnouncementUpdateForm({ id }: { id: string }) {
   const [announcement, setAnnouncement] = useState<AnnouncementProp | null>(
     null,
@@ -83,17 +85,14 @@ export default function AnnouncementUpdateForm({ id }: { id: string }) {
     //toast execute loading state
     toast.loading("loading...", { id: loadingToastId });
 
-    const res = await fetch(
-      `http://localhost:8080/api/editor/announcement/update/${id}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${authUser.token}`,
-        },
-        body: JSON.stringify(payload),
+    const res = await fetch(`${apiUrl}/api/editor/announcement/update/${id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${authUser.token}`,
       },
-    );
+      body: JSON.stringify(payload),
+    });
 
     if (res.status === 400) {
       const errors: Record<string, string> = await res.json();
