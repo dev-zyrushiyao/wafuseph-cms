@@ -89,8 +89,20 @@ export default function Home() {
           className="flex flex-col gap-3"
         >
           {isSubmitSuccessful && (
-            <h3 className="text-2xl text-green-500 font-bold">
+            <h3 className="text-3xl text-green-800 font-bold">
               {successMessage}
+              <br />
+              {/* Email verification is postponed due to requirement of separate sender email and existing web */}
+              {/* <span className="font-normal text-xl">
+                Please verify your email address{" "}
+                <Link
+                  href="/verify-email"
+                  target="_blank"
+                  className="underline text-green-800 hover:text-blue-700"
+                >
+                  here
+                </Link>
+              </span> */}
             </h3>
           )}
           <div className="flex flex-col">
