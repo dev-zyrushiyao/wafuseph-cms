@@ -14,7 +14,7 @@ export function formatFileSize(bytes: number): string {
 
 export const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB in bytes
 
-export function formatDate(date: string): string {
+export function formatDate(date: string | Date): string {
   const newDate = new Date(date).toLocaleDateString("en-PH", {
     month: "numeric",
     day: "numeric",

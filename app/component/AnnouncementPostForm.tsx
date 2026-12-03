@@ -11,6 +11,7 @@ import { allowedFileTypes } from "../service/fileService";
 import FilePreview from "./FilePreview";
 import { toast } from "sonner";
 import { useAnnouncement } from "../store/announcementStore";
+import { useAuthStore } from "../store/authStore";
 
 //Jodit Richtext editor import
 const JoditEditor = dynamic(() => import("jodit-react"), { ssr: false });
@@ -20,12 +21,15 @@ type Validation = Partial<Record<keyof AnnouncementProp, string>>;
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
 export default function AnnouncementPostForm() {
-  const [user, setUser] = useState<User | null>(null);
   const [isChecking, setIsChecking] = useState<boolean>(true);
 
   //announcementStore (zustand)
   const attachedFile = useAnnouncement((state) => state.attachedFile);
   const setAttachedFile = useAnnouncement((state) => state.setAttachedFile);
+
+  //auth (zustand)
+  const user = useAuthStore((state) => state.authUser);
+  const setUser = useAuthStore((state) => state.setAuthUser);
 
   const router = useRouter();
 
@@ -84,19 +88,16 @@ export default function AnnouncementPostForm() {
     }
 
     //Accepts by SpringBoot using @RequestPart annotation
-    const res = await fetch(
-      `${apiUrl}/api/admin/announcement/post`,
-      {
-        method: "POST",
-        headers: {
-          // "Content-Type": "application/json",
-          // "Content-Type": "multipart/form-data",
-          Authorization: `Bearer ${user?.token}`,
-        },
-        // body: JSON.stringify(payload),
-        body: formData,
+    const res = await fetch(`${apiUrl}/api/admin/announcement/post`, {
+      method: "POST",
+      headers: {
+        // "Content-Type": "application/json",
+        // "Content-Type": "multipart/form-data",
+        Authorization: `Bearer ${user?.token}`,
       },
-    );
+      // body: JSON.stringify(payload),
+      body: formData,
+    });
 
     if (res.status === 400) {
       const errors: Record<string, string> = await res.json();

@@ -13,6 +13,7 @@ import { MdArrowDropDown } from "react-icons/md";
 import AnnouncementList from "../component/AnnouncementList";
 import { useAuthStore } from "../store/authStore";
 import PromoteForm from "../component/PromoteForm";
+import ContactList from "../component/ContactList";
 
 export default function Dashboard() {
   const authUser = useAuthStore((state) => state.authUser);
@@ -21,7 +22,9 @@ export default function Dashboard() {
   const [isChecking, setIsChecking] = useState(true);
 
   const [announcementToggle, setAnnouncementToggle] = useState<boolean>(false);
-  const [mode, setMode] = useState<string | null>("view");
+  const [mode, setMode] = useState<
+    "create" | "promote" | "view" | "contact" | null
+  >("view");
   const router = useRouter();
 
   useEffect(() => {
@@ -67,8 +70,8 @@ export default function Dashboard() {
 
           <div className="h-1/2">
             <h6>Menu:</h6>
-            <ul className="flex flex-col gap-5">
-              <ul className="text-2xl announcement-ul [&_li]:pl-7">
+            <ul className="main-list flex flex-col gap-5">
+              <ul className="announcement-list text-2xl announcement-ul [&_li]:pl-7">
                 <h3
                   className="cursor-pointer hover:text-amber-100"
                   onClick={handleToggleAnnouncement}
@@ -86,13 +89,9 @@ export default function Dashboard() {
                   <ul className="[&_li]:hover:text-yellow-200">
                     {authUser.role === "ADMIN" && (
                       <li
-                        data-mode="create"
                         className="flex flex-row items-center cursor-pointer"
-                        onClick={(e) => {
-                          const createMode = e.currentTarget.dataset.mode;
-                          if (!createMode) return;
-
-                          setMode(createMode);
+                        onClick={() => {
+                          setMode("create");
                         }}
                       >
                         <MdKeyboardArrowRight /> <span>Create post</span>
@@ -101,13 +100,9 @@ export default function Dashboard() {
 
                     {authUser.role === "ADMIN" && (
                       <li
-                        data-mode="promote"
                         className="flex flex-row items-center cursor-pointer"
-                        onClick={(e) => {
-                          const createMode = e.currentTarget.dataset.mode;
-                          if (!createMode) return;
-
-                          setMode(createMode);
+                        onClick={() => {
+                          setMode("promote");
                         }}
                       >
                         <MdKeyboardArrowRight /> <span>Promote role</span>
@@ -115,13 +110,9 @@ export default function Dashboard() {
                     )}
 
                     <li
-                      data-mode="view"
                       className="flex flex-row items-center cursor-pointer"
-                      onClick={(e) => {
-                        const createMode = e.currentTarget.dataset.mode;
-                        if (!createMode) return;
-
-                        setMode(createMode);
+                      onClick={() => {
+                        setMode("view");
                       }}
                     >
                       <MdKeyboardArrowRight />
@@ -130,6 +121,14 @@ export default function Dashboard() {
                   </ul>
                 )}
               </ul>
+
+              <li
+                className="text-4xl hover:text-amber-100 cursor-pointer"
+                title="feature is not yet available"
+                onClick={() => setMode("contact")}
+              >
+                Inquiries
+              </li>
 
               <li
                 className="text-4xl text-gray-400"
@@ -150,6 +149,7 @@ export default function Dashboard() {
           {mode === "create" && <AnnouncementPostForm />}
           {mode === "promote" && <PromoteForm />}
           {mode === "view" && <AnnouncementList />}
+          {mode === "contact" && <ContactList />}
         </div>
       </main>
     </div>

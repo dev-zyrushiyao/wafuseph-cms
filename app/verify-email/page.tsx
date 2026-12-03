@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useEffect, useState } from "react";
 
+//featured discontinued for now
 export function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const queryToken = searchParams.get("token") ?? "";
